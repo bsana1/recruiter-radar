@@ -1,0 +1,23 @@
+{
+  "name": "recruiter-radar",
+  "version": "0.1.0",
+  "description": "Parses years of LinkedIn recruiter outreach, researches which companies are still worth reaching back out to, and ranks them - built as a Claude Agent SDK orchestrator over an MCP server.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test:detect": "tsx test/detectRecruiter.test.ts"
+  },
+  "keywords": ["claude-agent-sdk", "mcp", "job-search", "orchestration"],
+  "author": "Bernardo Sana",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.227",
+    "@anthropic-ai/sdk": "^0.93.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3",
+    "tsx": "^4.19.2"
+  }
+}
