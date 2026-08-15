@@ -12,4 +12,8 @@ If a decision requires reading a company's news and forming an opinion about whe
 
 ## Testing approach
 
-Each piece of core logic gets a dependency-free test runnable directly (`npm run test:detect`, and more will follow the same pattern as the project grows) - same pattern as codecity-mcp's `test/smoke.ts`. Prefer real or realistic example cases over abstract ones, especially for anything involving human judgment (recruiter detection, company health assessment) - Bernardo's actual experience receiving these messages is better test data than anything invented.
+Each piece of core logic gets a dependency-free test runnable directly (`npm test` in `mcp-server/`, and more will follow the same pattern as the project grows) - same pattern as codecity-mcp's `test/smoke.ts`. Prefer real or realistic example cases over abstract ones, especially for anything involving human judgment (recruiter detection, company health assessment) - Bernardo's actual experience receiving these messages is better test data than anything invented.
+
+## Don't swallow exceptions
+
+A `catch` block that silently falls back to a default (e.g. `extractContact` falling back to empty results when the model's output isn't valid JSON) must still log the error - at minimum `console.error` with enough context to identify what failed (which conversation). A caught-and-ignored exception looks identical to "everything's fine, nothing to extract" from the caller's side, which makes real failures (a malformed prompt, a model regression, a broken parse) indistinguishable from expected empty results - exactly the kind of silent failure that's expensive to debug later. Where a tool call replaces manual JSON parsing (e.g. `record_lead`, validated by its zod schema), this doesn't apply the same way - a schema mismatch surfaces as a tool error the agent sees directly, not a silent catch.

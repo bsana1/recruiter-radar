@@ -1,0 +1,20 @@
+{
+  "name": "recruiter-radar-mcp-server",
+  "version": "0.1.0",
+  "description": "Deterministic data layer for recruiter-radar - parses the LinkedIn export, aggregates contacts, and computes rankings.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "tsx test/parseMessages.test.ts && tsx test/processedStore.test.ts && tsx test/leadsStore.test.ts && tsx test/companyStore.test.ts"
+  },
+  "author": "Bernardo Sana",
+  "license": "MIT",
+  "dependencies": {
+    "csv-parse": "^7.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3",
+    "tsx": "^4.19.2"
+  }
+}
