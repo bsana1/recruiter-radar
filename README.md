@@ -42,13 +42,24 @@ Export your own LinkedIn message history: **Settings & Privacy → Data privacy 
 ## Usage
 
 ```bash
-npm run extract-batch -- 20        # extraction only - pull company/recruiter/role from the next 20 unprocessed messages
-npm run orchestrate-leads -- 20    # extract + research recruiters (extraction + step 2 above)
-npm run orchestrate-companies      # research every unique current company found so far (step 3)
-npm run recompute-verdicts         # synthesize final verdicts across all leads (step 4)
+npm run find-leads -- 20     # one round: up to 20 new messages, then the four stages in sequence
+npm run find-leads -- all    # keeps looping rounds until the whole backlog is processed
 ```
 
-Re-run any command to keep making progress - each one picks up where the last run left off and skips anything already processed. Results accumulate in `data/leads.json`.
+`find-leads -- 20` processes the next 20 unprocessed messages (adjust the number, or omit it for the default), running extraction, recruiter research, company research, and verdict synthesis in order, then prints the current leads list.
+
+`find-leads -- all` is "let it run, just show me the final list" - it keeps looping rounds until there's nothing left unprocessed. Depending on how much history you have, that can take hours unattended (company research and verdict recomputation run after every round, not just once at the end, so an interrupted run still leaves you with real synthesized verdicts, not half-finished data). If it stops for any reason - rate limit, closed terminal - just run the same command again; it resumes exactly where it left off.
+
+Either way, re-run any time to keep making progress - each stage skips anything already processed, so nothing gets reprocessed or re-billed against your usage.
+
+`find-leads` is a plain script calling the four stages below in sequence - not a single agent managing all of it autonomously. That split is deliberate (see `.agent/DECISIONS.md`): each stage is independently reliable, which one big self-managing prompt wasn't worth risking. You can also run any stage on its own, useful for debugging or if you only want to pay for part of the pipeline right now:
+
+```bash
+npm run extract-batch -- 20        # extraction only - pull company/recruiter/role from the next 20 unprocessed messages
+npm run orchestrate-leads -- 20    # extract + research recruiters (stages 1-2)
+npm run orchestrate-companies      # research every unique current company found so far (stage 3)
+npm run recompute-verdicts         # synthesize final verdicts across all leads (stage 4)
+```
 
 ## Sample output
 

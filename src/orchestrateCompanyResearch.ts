@@ -15,8 +15,11 @@ const COMPANIES_PATH = "data/companies.json";
  * background: false, persist via a record tool) rather than one giant
  * multi-phase prompt - splitting into a separate script keeps each
  * orchestration run simple enough to debug if something goes wrong.
+ *
+ * Exported so findLeads.ts can call this as one step in a plain sequential
+ * pipeline.
  */
-async function main() {
+export async function researchCompanies() {
   const leads = loadLeads(LEADS_PATH);
   const uniqueCompanies = [...new Set(leads.map((l) => l.currentCompany).filter((c): c is string => !!c))];
 
@@ -86,4 +89,6 @@ Once all the research is back (each subagent should have called record_company_r
   }
 }
 
-main();
+if (import.meta.url === `file://${process.argv[1]}`) {
+  researchCompanies();
+}

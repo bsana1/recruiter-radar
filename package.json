@@ -5,6 +5,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "find-leads": "tsx src/findLeads.ts",
     "extract": "tsx src/index.ts",
     "extract-batch": "tsx src/extractBatch.ts",
     "orchestrate-leads": "tsx src/orchestrateLeads.ts",

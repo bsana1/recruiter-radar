@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { runExtractionBatch, PROCESSED_PATH } from "./extractBatch.js";
 import { leadsServer } from "./recordLeadTool.js";
+import { printLeadsSummary } from "./printLeadsSummary.js";
 import { loadLeads, findExistingResearch } from "../mcp-server/src/leadsStore.js";
 import { loadProcessedMessages } from "../mcp-server/src/processedStore.js";
 
@@ -17,11 +18,15 @@ const LEADS_PATH = "data/leads.json";
  * tool, persisting each finding via the record_lead tool as it goes, then
  * synthesizing a report. We don't decide the sequence or do the aggregation
  * here; the agent does.
+ *
+ * Exported so findLeads.ts can call this as one step in a plain sequential
+ * pipeline - see DECISIONS.md for why that's a script calling proven
+ * functions, not one bigger agent self-managing every stage. Returns how
+ * many new messages were extracted this call, so a caller looping over
+ * batches can tell when the backlog is exhausted (fewer than `limit`
+ * means there was nothing left to fill the batch).
  */
-async function main() {
-  const limit = Number(process.argv[2]) || DEFAULT_LIMIT;
-  const csvPath = process.argv[3] ?? "data/messages.csv";
-
+export async function researchLeads(limit = DEFAULT_LIMIT, csvPath = "data/messages.csv") {
   const batch = await runExtractionBatch(limit, csvPath);
 
   // Pull candidates from the *full* extraction backlog, not just this run's
@@ -101,15 +106,11 @@ Once all the research is back (each subagent should have called record_lead), gi
     }
   }
 
-  const leads = loadLeads(LEADS_PATH);
-  console.log(`\n=== Leads to contact (${leads.length} total researched) ===\n`);
-  for (const lead of leads.sort((a, b) => Number(b.worthContacting) - Number(a.worthContacting))) {
-    const now = lead.currentCompany ? `${lead.currentCompany}${lead.currentRole ? ` (${lead.currentRole})` : ""}` : "unknown";
-    const growth = lead.companyGrowthStage ? ` [${lead.companyGrowthStage}]` : "";
-    console.log(
-      `[${lead.worthContacting ? "contact" : "skip   "}] ${lead.recruiterName} — was at ${lead.companyAtOutreach}, now: ${now}${growth} — ${lead.reason}`
-    );
-  }
+  return batch.length;
 }
 
-main();
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const limit = Number(process.argv[2]) || DEFAULT_LIMIT;
+  const csvPath = process.argv[3] ?? "data/messages.csv";
+  researchLeads(limit, csvPath).then(() => printLeadsSummary());
+}
